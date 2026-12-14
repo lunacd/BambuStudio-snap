@@ -1,0 +1,28 @@
+From 72784aef7988bcb14e801bd05dd28606c91e2561 Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Sat, 1 Aug 2026 19:43:27 -0400
+Subject: [PATCH 03/20] Fix fontconfig link
+
+---
+ src/libslic3r/CMakeLists.txt | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/libslic3r/CMakeLists.txt b/src/libslic3r/CMakeLists.txt
+index c469314b6..37c8b2a7a 100644
+--- a/src/libslic3r/CMakeLists.txt
++++ b/src/libslic3r/CMakeLists.txt
+@@ -654,6 +654,11 @@ if(NOT WIN32)
+     find_package(Freetype REQUIRED)
+     target_link_libraries(libslic3r Freetype::Freetype)
+     if (NOT APPLE)
++        pkg_check_modules(fontconfig REQUIRED IMPORTED_TARGET fontconfig)
++        # Alias is used because OpenCASCADE transitively use a naked `fontconfig` on its
++        # INTERFACE_LINK_LIBRARIES
++        add_library(fontconfig ALIAS PkgConfig::fontconfig)
++
+         target_link_libraries(libslic3r fontconfig)
+     endif()
+ endif()
+-- 
+2.53.0
+

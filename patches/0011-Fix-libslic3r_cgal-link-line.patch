@@ -1,0 +1,25 @@
+From f8857c4fcb0e19c7b6e58a2ccb752f00bba74217 Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Sun, 2 Aug 2026 12:53:27 -0400
+Subject: [PATCH 11/20] Fix libslic3r_cgal link line
+
+---
+ src/libslic3r/CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/libslic3r/CMakeLists.txt b/src/libslic3r/CMakeLists.txt
+index 37c8b2a7a..36244a2ff 100644
+--- a/src/libslic3r/CMakeLists.txt
++++ b/src/libslic3r/CMakeLists.txt
+@@ -575,7 +575,7 @@ if (CMAKE_COMPILER_IS_GNUCC AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER 14.1)
+     set_property(TARGET libslic3r_cgal PROPERTY CXX_EXTENSIONS OFF)
+ endif()
+ 
+-target_link_libraries(libslic3r_cgal PRIVATE ${_cgal_tgt} libigl mcut)
++target_link_libraries(libslic3r_cgal PRIVATE ${_cgal_tgt} libigl mcut Boost::log)
+ 
+ if (MSVC AND "${CMAKE_SIZEOF_VOID_P}" STREQUAL "4") # 32 bit MSVC workaround
+     target_compile_definitions(libslic3r_cgal PRIVATE CGAL_DO_NOT_USE_MPZF)
+-- 
+2.53.0
+

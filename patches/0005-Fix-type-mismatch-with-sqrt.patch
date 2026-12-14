@@ -1,0 +1,34 @@
+From 29162aae2b48ed724e96c03be23d5a90f7328db6 Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Sat, 1 Aug 2026 21:11:22 -0400
+Subject: [PATCH 05/20] Fix type mismatch with sqrt
+
+---
+ src/libslic3r/GCode/GCodeProcessor.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/libslic3r/GCode/GCodeProcessor.cpp b/src/libslic3r/GCode/GCodeProcessor.cpp
+index 2a6909b5c..4d7ba47ce 100644
+--- a/src/libslic3r/GCode/GCodeProcessor.cpp
++++ b/src/libslic3r/GCode/GCodeProcessor.cpp
+@@ -4244,7 +4244,7 @@ void GCodeProcessor::process_G1(const GCodeReader::GCodeLine& line)
+                 float angle = float(atan2(double(cross), double(dot)));
+                 float sin_theta_2 = sqrt((1.0f - cos(angle)) * 0.5f);
+                 float r = sqrt(sqr(delta_pos[X]) + sqr(delta_pos[Y])) * 0.5 / sin_theta_2;
+-                curr.feedrate = std::min(curr.feedrate, sqrt(acceleration * r));
++                curr.feedrate = std::min(curr.feedrate, std::sqrt(acceleration * r));
+             }
+         }
+ 
+@@ -4641,7 +4641,7 @@ void GCodeProcessor::process_VG1(const GCodeReader::GCodeLine& line)
+                 float sin_theta_2 = sqrt((1.0f - cos(angle)) * 0.5f);
+                 float r = sqrt(sqr(delta_pos[X]) + sqr(delta_pos[Y])) * 0.5 / sin_theta_2;
+                 float acc = get_acceleration(static_cast<PrintEstimatedStatistics::ETimeMode>(i));
+-                curr.feedrate = std::min(curr.feedrate, sqrt(acc * r));
++                curr.feedrate = std::min(curr.feedrate, std::sqrt(acc * r));
+             }
+         }
+ 
+-- 
+2.53.0
+

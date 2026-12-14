@@ -1,0 +1,25 @@
+From 4f8fa6452c3c62be3dabc046a627fbcd498592a6 Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Mon, 14 Dec 2026 00:05:31 -0500
+Subject: [PATCH 16/20] Retain user-provided wxconfig options
+
+---
+ src/CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 962b94527..2219f2143 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -44,7 +44,7 @@ if (SLIC3R_GUI)
+     endif()
+ 
+     if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+-        set (wxWidgets_CONFIG_OPTIONS "--toolkit=gtk${SLIC3R_GTK}")
++        list (APPEND wxWidgets_CONFIG_OPTIONS "--toolkit=gtk${SLIC3R_GTK}")
+         if (SLIC3R_WX_STABLE)
+             find_package(wxWidgets 3.0 REQUIRED COMPONENTS base core adv html gl aui net media webview richtext xml)
+         else ()
+-- 
+2.53.0
+

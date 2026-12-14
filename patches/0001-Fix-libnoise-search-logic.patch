@@ -1,0 +1,25 @@
+From 5d0a85da93c55f657b6389cfc2f903d5f2216781 Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Sat, 1 Aug 2026 15:39:21 -0400
+Subject: [PATCH 01/20] Fix libnoise search logic
+
+---
+ cmake/modules/Findlibnoise.cmake | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/cmake/modules/Findlibnoise.cmake b/cmake/modules/Findlibnoise.cmake
+index f3214b32c..816f20c9e 100644
+--- a/cmake/modules/Findlibnoise.cmake
++++ b/cmake/modules/Findlibnoise.cmake
+@@ -21,7 +21,7 @@ find_path(LIBNOISE_INCLUDE_DIR NAMES noise.h
+ find_library(LIBNOISE_LIBRARY
+   NAMES libnoise_static noise_static
+   PATHS ${CMAKE_PREFIX_PATH}
+-  PATH_SUFFIXES lib
++  PATH_SUFFIXES ${CMAKE_INSTALL_LIBDIR}
+   NO_DEFAULT_PATH
+ )
+ 
+-- 
+2.53.0
+

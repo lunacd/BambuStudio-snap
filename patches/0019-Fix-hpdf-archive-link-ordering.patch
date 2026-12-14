@@ -1,0 +1,32 @@
+From 098d828a8894911e69da3df0b88d463dfbcc25b0 Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Mon, 14 Dec 2026 16:03:08 -0500
+Subject: [PATCH 19/20] Fix hpdf archive link ordering
+
+---
+ src/slic3r/CMakeLists.txt | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/src/slic3r/CMakeLists.txt b/src/slic3r/CMakeLists.txt
+index 4382fbc3d..8fc93d996 100644
+--- a/src/slic3r/CMakeLists.txt
++++ b/src/slic3r/CMakeLists.txt
+@@ -765,8 +765,14 @@ else ()
+     find_library(HPDF_LIBRARY NAMES hpdf hpdfd HINTS lib REQUIRED)
+ endif ()
+ 
++add_library(libharu::hpdf STATIC IMPORTED)
++set_target_properties(libharu::hpdf PROPERTIES
++    IMPORTED_LOCATION "${HPDF_LIBRARY}"
++    INTERFACE_LINK_LIBRARIES "PNG::PNG;ZLIB::ZLIB"
++)
++
+ target_link_libraries(libslic3r_gui libslic3r cereal imgui imguizmo minilzo GLEW::GLEW OpenGL::GL hidapi
+-    ${HPDF_LIBRARY}
++    libharu::hpdf
+     ${wxWidgets_LIBRARIES} glfw libcurl OpenSSL::SSL OpenSSL::Crypto)
+ #target_link_libraries(libslic3r_gui libslic3r cereal imgui imguizmo minilzo GLEW::GLEW OpenGL::GL hidapi libcurl OpenSSL::SSL OpenSSL::Crypto ${wxWidgets_LIBRARIES} glfw)
+ 
+-- 
+2.53.0
+

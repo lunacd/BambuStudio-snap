@@ -1,0 +1,26 @@
+From 242991ea48ac965f298b76d7fd31cb70c987ed22 Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Sun, 2 Aug 2026 09:10:38 -0400
+Subject: [PATCH 06/20] Fix osmesa link
+
+---
+ src/slic3r/CMakeLists.txt | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/slic3r/CMakeLists.txt b/src/slic3r/CMakeLists.txt
+index cd0d64477..2652ecf93 100644
+--- a/src/slic3r/CMakeLists.txt
++++ b/src/slic3r/CMakeLists.txt
+@@ -777,7 +777,8 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+     FIND_LIBRARY(WAYLAND_EGL_LIBRARIES    NAMES wayland-egl)
+     FIND_LIBRARY(WAYLAND_CLIENT_LIBRARIES NAMES wayland-client)
+     find_package(CURL REQUIRED)
+-    target_link_libraries(libslic3r_gui ${DBUS_LIBRARIES} OSMesa)
++    pkg_check_modules(osmesa REQUIRED IMPORTED_TARGET osmesa)
++    target_link_libraries(libslic3r_gui ${DBUS_LIBRARIES} PkgConfig::osmesa)
+     target_link_libraries(libslic3r_gui
+         OpenGL::EGL
+         ${WAYLAND_SERVER_LIBRARIES}
+-- 
+2.53.0
+

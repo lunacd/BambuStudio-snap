@@ -1,0 +1,23 @@
+From 34c39d07261773cc381710cd9853711cfdbd25fb Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Sun, 2 Aug 2026 12:26:11 -0400
+Subject: [PATCH 10/20] Fix imgui link line
+
+---
+ src/imgui/CMakeLists.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/imgui/CMakeLists.txt b/src/imgui/CMakeLists.txt
+index 592e78c8e..716f62d48 100644
+--- a/src/imgui/CMakeLists.txt
++++ b/src/imgui/CMakeLists.txt
+@@ -19,4 +19,5 @@ add_library(imgui STATIC
+ 
+ if(Boost_FOUND)
+     include_directories(${Boost_INCLUDE_DIRS})
++    target_link_libraries(imgui PUBLIC Boost::log)
+ endif()
+\ No newline at end of file
+-- 
+2.53.0
+

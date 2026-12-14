@@ -1,0 +1,26 @@
+From 421c87e0fcac5e2d7908e7869da858884548c3c0 Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Sat, 1 Aug 2026 19:45:38 -0400
+Subject: [PATCH 04/20] Fix pangoft2 link
+
+---
+ src/CMakeLists.txt | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 89214b38c..962b94527 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -148,7 +148,8 @@ elseif (MSVC)
+     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /MANIFEST:NO")
+ else ()
+     # Boost on Raspberry-Pi does not link to pthreads explicitly.
+-    target_link_libraries(BambuStudio ${CMAKE_DL_LIBS} -lstdc++ Threads::Threads pangoft2-1.0)
++    pkg_check_modules(pangoft2 REQUIRED IMPORTED_TARGET pangoft2)
++    target_link_libraries(BambuStudio ${CMAKE_DL_LIBS} -lstdc++ Threads::Threads PkgConfig::pangoft2)
+ endif ()
+ 
+ # Add the Slic3r GUI library, libcurl, OpenGL and GLU libraries.
+-- 
+2.53.0
+
