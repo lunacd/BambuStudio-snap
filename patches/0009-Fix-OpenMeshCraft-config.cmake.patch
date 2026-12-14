@@ -1,0 +1,39 @@
+From 8bf4c4ec8cfc0d6d16a2fa0c91ceebefe757c9ef Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Sat, 19 Dec 2026 11:21:23 -0500
+Subject: [PATCH 9/9] Fix OpenMeshCraft config.cmake
+
+---
+ deps/OpenMeshCraft/OpenMeshCraftConfig.cmake.in | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/deps/OpenMeshCraft/OpenMeshCraftConfig.cmake.in b/deps/OpenMeshCraft/OpenMeshCraftConfig.cmake.in
+index b3895e24c..0df677afe 100644
+--- a/deps/OpenMeshCraft/OpenMeshCraftConfig.cmake.in
++++ b/deps/OpenMeshCraft/OpenMeshCraftConfig.cmake.in
+@@ -15,19 +15,19 @@ find_path(OPENMESHCRAFT_INCLUDE_DIR
+ 
+ find_library(OPENMESHCRAFT_BOOLEAN_LIBRARY
+   NAMES OpenMeshCraftBoolean
+-  PATHS "${_OPENMESHCRAFT_PREFIX}/lib"
++  PATHS "${_OPENMESHCRAFT_PREFIX}/@CMAKE_INSTALL_LIBDIR@"
+   NO_DEFAULT_PATH
+ )
+ 
+ find_library(OPENMESHCRAFT_CORE_LIBRARY
+   NAMES OpenMeshCraft
+-  PATHS "${_OPENMESHCRAFT_PREFIX}/lib"
++  PATHS "${_OPENMESHCRAFT_PREFIX}/@CMAKE_INSTALL_LIBDIR@"
+   NO_DEFAULT_PATH
+ )
+ 
+ find_library(OPENMESHCRAFT_SHEWCHUK_LIBRARY
+   NAMES shewchuk_predicates
+-  PATHS "${_OPENMESHCRAFT_PREFIX}/lib"
++  PATHS "${_OPENMESHCRAFT_PREFIX}/@CMAKE_INSTALL_LIBDIR@"
+   NO_DEFAULT_PATH
+ )
+ 
+-- 
+2.53.0
+

@@ -1,0 +1,66 @@
+From 32191fbf0d3bc12a83d02f176b443a7891ffaed3 Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Sun, 13 Sep 2026 14:10:31 -0400
+Subject: [PATCH 3/9] Add patch for wxWidgets for HAVE_VSNPRINTF_DECL
+
+---
+ ...Make-detection-of-HAV_VSNPRINTF_DECL.patch | 34 +++++++++++++++++++
+ deps/wxWidgets/wxWidgets.cmake                |  1 +
+ 2 files changed, 35 insertions(+)
+ create mode 100644 deps/wxWidgets/0001-Fix-CMake-detection-of-HAV_VSNPRINTF_DECL.patch
+
+diff --git a/deps/wxWidgets/0001-Fix-CMake-detection-of-HAV_VSNPRINTF_DECL.patch b/deps/wxWidgets/0001-Fix-CMake-detection-of-HAV_VSNPRINTF_DECL.patch
+new file mode 100644
+index 000000000..a1da59793
+--- /dev/null
++++ b/deps/wxWidgets/0001-Fix-CMake-detection-of-HAV_VSNPRINTF_DECL.patch
+@@ -0,0 +1,34 @@
++From c3186e59bb90686136110aec5bcceb973607919d Mon Sep 17 00:00:00 2001
++From: Haowen Liu <liu.haowen.andy@gmail.com>
++Date: Sun, 13 Sep 2026 14:08:04 -0400
++Subject: [PATCH] Fix CMake detection of HAV_VSNPRINTF_DECL
++
++The CMake setup in this version does not properly detect this macro and
++will fail on newer glibc.
++---
++ include/wx/wxcrtvararg.h | 9 ---------
++ 1 file changed, 9 deletions(-)
++
++diff --git a/include/wx/wxcrtvararg.h b/include/wx/wxcrtvararg.h
++index 36aae29957..67b1b59223 100644
++--- a/include/wx/wxcrtvararg.h
+++++ b/include/wx/wxcrtvararg.h
++@@ -36,15 +36,6 @@
++  */
++ #ifdef __UNIX__
++ 
++-#if defined(HAVE_VSNPRINTF) && !defined(HAVE_VSNPRINTF_DECL)
++-#ifdef __cplusplus
++-    extern "C"
++-#else
++-    extern
++-#endif
++-    int vsnprintf(char *str, size_t size, const char *format, va_list ap);
++-#endif /* !HAVE_VSNPRINTF_DECL */
++-
++ #if defined(HAVE_SNPRINTF) && !defined(HAVE_SNPRINTF_DECL)
++ #ifdef __cplusplus
++     extern "C"
++-- 
++2.53.0
++
+diff --git a/deps/wxWidgets/wxWidgets.cmake b/deps/wxWidgets/wxWidgets.cmake
+index 46f50becd..cf13bd403 100644
+--- a/deps/wxWidgets/wxWidgets.cmake
++++ b/deps/wxWidgets/wxWidgets.cmake
+@@ -27,6 +27,7 @@ bambustudio_add_cmake_project(wxWidgets
+     GIT_REPOSITORY "https://github.com/bambulab/wxWidgets"
+     GIT_TAG master
+     DEPENDS ${PNG_PKG} ${ZLIB_PKG} ${EXPAT_PKG} ${TIFF_PKG} ${JPEG_PKG}
++    PATCH_COMMAND ${GIT_EXECUTABLE} apply ${CMAKE_CURRENT_LIST_DIR}/0001-Fix-CMake-detection-of-HAV_VSNPRINTF_DECL.patch
+     CMAKE_ARGS
+         -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+         -DwxBUILD_PRECOMP=OFF
+-- 
+2.53.0
+

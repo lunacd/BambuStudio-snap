@@ -1,0 +1,154 @@
+name: lunacd-bambu-studio
+title: Bambu Studio
+license: AGPL-3.0-or-later
+version: 02.09.02.65
+base: core26
+summary: PC Software for BambuLab and other 3D printers
+description: |
+  Bambu Studio is a cutting-edge, feature-rich slicing software.
+  It contains project-based workflows, systematically optimized slicing algorithms, and an easy-to-use graphic
+  interface, bringing users an incredibly smooth printing experience.
+
+website:
+  - https://bambulab.com/en-us/download/studio
+source-code:
+  - https://github.com/bambulab/BambuStudio
+  - https://github.com/lunacd/BambuStudio-snap
+issues:
+  - https://github.com/lunacd/BambuStudio-snap/issues
+contact:
+  - liu.haowen.andy@gmail.com
+
+grade: stable
+confinement: strict
+
+parts:
+  bambu-studio-deps:
+    plugin: cmake
+    source: https://github.com/bambulab/BambuStudio
+    source-type: git
+    source-tag: v${CRAFT_PROJECT_VERSION}
+    source-depth: 1
+    override-pull: &pull-bambu-studio |
+      craftctl default
+      GIT_COMMITTER_NAME="nobody" GIT_COMMITTER_EMAIL="nobody@example.com" git am \
+        ${CRAFT_PROJECT_DIR}/patches/0001-Fix-libnoise-search-logic.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0002-Fix-type-mismatch-with-sqrt.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0003-Add-patch-for-wxWidgets-for-HAVE_VSNPRINTF_DECL.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0004-Disable-regex-advanced.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0005-Install-to-INSTALL_PREFIX.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0006-Add-patch-for-wxwidgets-DESTDIR-install.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0007-Retain-user-provided-wxconfig-options.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0008-Fix-OCCT-install-destdir.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0009-Fix-OpenMeshCraft-config.cmake.patch
+    override-build: |
+      # DESTDIR needs to be passed to configure and build step because the deps are built
+      # with ExternalProject_Add, where their the subprojects' CMAKE_PREFIX_PATH is set
+      # during configure and the install step runs during build. See Install-to-INSTALL_PREFIX.patch
+      DESTDIR="$CRAFT_PART_INSTALL" cmake -S "$CRAFT_PART_SRC/deps" -B "$CRAFT_PART_BUILD" \
+        -DCMAKE_INSTALL_PREFIX=/usr -G Ninja \
+        -DDEP_BUILD_PNG=OFF \
+        -DDEP_BUILD_JPEG=OFF \
+        -DDEP_BUILD_TIFF=OFF \
+        -DDEP_BUILD_OPENSSL=OFF \
+        -DDEP_WX_GTK3=ON
+      
+      DESTDIR="$CRAFT_PART_INSTALL" cmake --build "$CRAFT_PART_BUILD" \
+        --parallel ${CRAFT_PARALLEL_BUILD_COUNT} \
+        --target dep_Boost dep_wxWidgets dep_GLEW dep_GLFW dep_Cereal dep_NLopt dep_OpenVDB dep_libnoise \
+          dep_CGAL dep_Assimp dep_libharu dep_OCCT dep_OpenCV dep_OpenMeshCraft
+
+      DESTDIR="$CRAFT_PART_INSTALL" \
+        cmake --install "$CRAFT_PART_BUILD"
+    build-packages:
+      - extra-cmake-modules
+      - m4
+      - nasm
+      - file
+      - libavcodec-dev
+      - libavutil-dev
+      - libswscale-dev
+      - libdbus-1-dev
+      - libglu1-mesa-dev
+      - libfontconfig-dev
+      - libtiff-dev
+      - libwayland-dev
+      - libva-dev
+      - libxkbcommon-dev
+      - ninja-build
+      - pkgconf
+      - wayland-protocols
+    stage-packages:
+      - libavcodec62
+      - libavutil60
+      - libswscale9
+      - libdbus-1-3
+      - libglu1-mesa
+    prime:
+      # only keep runtime shared libraries and the wxWebView WebKit2 extension;
+      # everything else built here is statically linked or already provided by gnome-core26
+      - usr/lib/*/lib*.so.*
+      - usr/lib/wx/*/web-extensions/*.so
+      # pulled in by libavcodec62 (already in gnome-core26), not used
+      - -usr/lib/*/libcairo.so.*
+      - -usr/lib/*/librsvg-2.so.*
+      # pulled in through libavcodec62 -> libcairo2 (already in gnome-core26), not used
+      - -usr/lib/*/libfontconfig.so.*
+      # pulled in through libavcodec62 -> librsvg2-2 (already in gnome-core26), not used
+      - -usr/lib/*/libcairo-gobject.so.*
+      - -usr/lib/*/libgdk_pixbuf-2.0.so.*
+      - -usr/lib/*/libpango-1.0.so.*
+      - -usr/lib/*/libpangocairo-1.0.so.*
+      # pulled in through libavcodec62 -> librsvg2-2 -> libpangocairo-1.0-0 (already in gnome-core26), not used
+      - -usr/lib/*/libpangoft2-1.0.so.*
+      # pulled in through libavcodec62 -> librsvg2-2 -> libpango-1.0-0 (already in gnome-core26), not used
+      - -usr/lib/*/libharfbuzz.so.*
+      # pulled in through libavcodec62 -> libzvbi0t64, not used
+      - -usr/lib/*/libzvbi-chains.so.*
+
+  bambu-studio:
+    after: [ bambu-studio-deps ]
+    plugin: cmake
+    source: https://github.com/bambulab/BambuStudio
+    source-type: git
+    source-tag: v${CRAFT_PROJECT_VERSION}
+    source-depth: 1
+    cmake-generator: Ninja
+    cmake-parameters:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DSLIC3R_GTK=3
+      - -DSLIC3R_STATIC=ON
+      - -DCMAKE_MODULE_PATH=${CRAFT_PART_SRC}/cmake/modules
+      - -DCMAKE_PREFIX_PATH=${CRAFT_STAGE}/usr
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DwxWidgets_CONFIG_OPTIONS="--prefix=${CRAFT_STAGE}/usr"
+      - -DFLATPAK=ON
+      - -DBBL_RELEASE_TO_PUBLIC=1
+      - -DBBL_INTERNAL_TESTING=0
+
+    override-pull: *pull-bambu-studio
+    build-packages:
+      - libicu-dev
+      - libpng-dev
+      - libtiff-dev
+      - libosmesa6-dev
+      - libssl-dev
+      - ninja-build
+    prime:
+      # unused files installed by bundled mcut
+      - -usr/include
+      - -usr/LICENSE.txt
+      - -usr/README.md
+
+apps:
+  bambu-studio:
+    command: usr/bin/bambu-studio
+    extensions:
+      - gnome
+      - gpu
+    plugs:
+      - home
+      - network
+      - network-bind
+      - network-status
+      - removable-media
