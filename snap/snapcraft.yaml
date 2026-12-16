@@ -39,8 +39,7 @@ parts:
         ${CRAFT_PROJECT_DIR}/patches/0014-Install-to-INSTALL_PREFIX.patch \
         ${CRAFT_PROJECT_DIR}/patches/0015-Add-patch-for-wxwidgets-DESTDIR-install.patch \
         ${CRAFT_PROJECT_DIR}/patches/0016-Retain-user-provided-wxconfig-options.patch \
-        ${CRAFT_PROJECT_DIR}/patches/0018-Fix-OCCT-install-destdir.patch \
-        ${CRAFT_PROJECT_DIR}/patches/0019-Fix-hpdf-archive-link-ordering.patch
+        ${CRAFT_PROJECT_DIR}/patches/0018-Fix-OCCT-install-destdir.patch
     override-build: |
       # DESTDIR needs to be passed to configure and build step because the deps are built
       # with ExternalProject_Add, where their the subprojects' CMAKE_PREFIX_PATH is set
@@ -84,6 +83,10 @@ parts:
       - libdbus-1-3
       - libglu1-mesa
     prime:
+      # only keep runtime shared libraries and the wxWebView WebKit2 extension;
+      # everything else built here is statically linked or already provided by gnome-core26
+      - usr/lib/*/lib*.so.*
+      - usr/lib/wx/*/web-extensions/*.so
       # pulled in by libavcodec62 (already in gnome-core26), not used
       - -usr/lib/*/libcairo.so.*
       - -usr/lib/*/librsvg-2.so.*
@@ -128,6 +131,11 @@ parts:
       - libosmesa6-dev
       - libssl-dev
       - ninja-build
+    prime:
+      # unused files installed by bundled mcut
+      - -usr/include
+      - -usr/LICENSE.txt
+      - -usr/README.md
 
 apps:
   bambu-studio:
