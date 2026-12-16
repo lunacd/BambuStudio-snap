@@ -147,4 +147,5 @@ apps:
       - home
       - network
       - network-bind
+      - network-status
       - removable-media
