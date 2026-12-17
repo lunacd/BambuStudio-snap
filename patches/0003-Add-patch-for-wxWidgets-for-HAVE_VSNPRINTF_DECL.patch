@@ -1,7 +1,7 @@
-From dc5924c1afc8b5b9da4f78b88fd00e0712420a5d Mon Sep 17 00:00:00 2001
+From 0640ebe2f20cf334cfac6ef2b5b5fe6f1c2eca39 Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Sun, 13 Sep 2026 14:10:31 -0400
-Subject: [PATCH 12/20] Add patch for wxWidgets for HAVE_VSNPRINTF_DECL
+Subject: [PATCH 03/23] Add patch for wxWidgets for HAVE_VSNPRINTF_DECL
 
 ---
  ...Make-detection-of-HAV_VSNPRINTF_DECL.patch | 34 +++++++++++++++++++

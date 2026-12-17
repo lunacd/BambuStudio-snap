@@ -1,0 +1,77 @@
+From 264f337d471d27f3ecf47a062ff004eff3454911 Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Wed, 16 Dec 2026 00:25:25 -0500
+Subject: [PATCH 11/23] Fix OpenVDB compat with boost 1.90
+
+---
+ deps/OpenVDB/0002-boost-1.90.patch | 44 ++++++++++++++++++++++++++++++
+ deps/OpenVDB/OpenVDB.cmake         |  2 +-
+ 2 files changed, 45 insertions(+), 1 deletion(-)
+ create mode 100644 deps/OpenVDB/0002-boost-1.90.patch
+
+diff --git a/deps/OpenVDB/0002-boost-1.90.patch b/deps/OpenVDB/0002-boost-1.90.patch
+new file mode 100644
+index 000000000..c544ba481
+--- /dev/null
++++ b/deps/OpenVDB/0002-boost-1.90.patch
+@@ -0,0 +1,44 @@
++Index: openvdb-a68fd58d0e2b85f01adeb8b13d7555183ab10aa5/openvdb/openvdb/CMakeLists.txt
++===================================================================
++--- openvdb-a68fd58d0e2b85f01adeb8b13d7555183ab10aa5.orig/openvdb/openvdb/CMakeLists.txt
+++++ openvdb-a68fd58d0e2b85f01adeb8b13d7555183ab10aa5/openvdb/openvdb/CMakeLists.txt
++@@ -119,7 +119,7 @@ endif()
++ 
++ find_package(Threads REQUIRED)
++ 
++-find_package(Boost ${MINIMUM_BOOST_VERSION} REQUIRED COMPONENTS iostreams system)
+++find_package(Boost ${MINIMUM_BOOST_VERSION} REQUIRED COMPONENTS iostreams)
++ if(OPENVDB_FUTURE_DEPRECATION AND FUTURE_MINIMUM_BOOST_VERSION)
++   # The X.Y.Z boost version value isn't available until CMake 3.14
++   set(FULL_BOOST_VERSION "${Boost_MAJOR_VERSION}.${Boost_MINOR_VERSION}.${Boost_SUBMINOR_VERSION}")
++@@ -241,8 +241,7 @@ endif()
++ # other headers.
++ 
++ list(APPEND OPENVDB_CORE_DEPENDENT_LIBS
++-  Boost::iostreams
++-  Boost::system)
+++  Boost::iostreams)
++ 
++ if(WIN32)
++   # Boost headers contain #pragma commands on Windows which causes Boost
++Index: openvdb-a68fd58d0e2b85f01adeb8b13d7555183ab10aa5/cmake/FindOpenVDB.cmake
++===================================================================
++--- openvdb-a68fd58d0e2b85f01adeb8b13d7555183ab10aa5.orig/cmake/FindOpenVDB.cmake
+++++ openvdb-a68fd58d0e2b85f01adeb8b13d7555183ab10aa5/cmake/FindOpenVDB.cmake
++@@ -473,7 +473,7 @@ if(NOT OPENVDB_USE_STATIC_LIBS AND NOT B
++   set(Boost_USE_STATIC_LIBS OFF)
++ endif()
++ 
++-find_package(Boost REQUIRED COMPONENTS iostreams system)
+++find_package(Boost REQUIRED COMPONENTS iostreams)
++ 
++ # Add deps for pyopenvdb
++ # @todo track for numpy
++@@ -650,7 +650,6 @@ endif()
++ 
++ set(_OPENVDB_VISIBLE_DEPENDENCIES
++   Boost::iostreams
++-  Boost::system
++ )
++ 
++ if(OpenVDB_USES_IMATH_HALF)
+diff --git a/deps/OpenVDB/OpenVDB.cmake b/deps/OpenVDB/OpenVDB.cmake
+index e6816a98a..eda836234 100644
+--- a/deps/OpenVDB/OpenVDB.cmake
++++ b/deps/OpenVDB/OpenVDB.cmake
+@@ -19,7 +19,7 @@ set (_openvdb_vdbprint ON)
+ bambustudio_add_cmake_project(OpenVDB    
+     URL https://github.com/tamasmeszaros/openvdb/archive/a68fd58d0e2b85f01adeb8b13d7555183ab10aa5.zip # 8.2 patched
+     URL_HASH SHA256=f353e7b99bd0cbfc27ac9082de51acf32a8bc0b3e21ff9661ecca6f205ec1d81
+-    PATCH_COMMAND git apply ${OPENVDB_DIRECTORY_FLAG} --verbose --ignore-space-change --whitespace=fix ${CMAKE_CURRENT_LIST_DIR}/0001-clang19.patch
++    PATCH_COMMAND git apply ${OPENVDB_DIRECTORY_FLAG} --verbose --ignore-space-change --whitespace=fix ${CMAKE_CURRENT_LIST_DIR}/0001-clang19.patch ${CMAKE_CURRENT_LIST_DIR}/0002-boost-1.90.patch
+     # URL https://github.com/AcademySoftwareFoundation/openvdb/archive/refs/tags/v10.0.1.zip
+     # URL_HASH SHA256=48C2CFA9853B58FA86282DF1F83F0E99D07858CC03EB2BA8227DC447A830100A
+     DEPENDS dep_TBB ${BLOSC_PKG} dep_OpenEXR ${BOOST_PKG}
+-- 
+2.53.0
+

@@ -1,14 +1,14 @@
-From 4f8fa6452c3c62be3dabc046a627fbcd498592a6 Mon Sep 17 00:00:00 2001
+From 0a04277a7cdf2f7a99f918c6bc03917f024b36f8 Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Mon, 14 Dec 2026 00:05:31 -0500
-Subject: [PATCH 16/20] Retain user-provided wxconfig options
+Subject: [PATCH 07/23] Retain user-provided wxconfig options
 
 ---
  src/CMakeLists.txt | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 962b94527..2219f2143 100644
+index 89214b38c..c781c800e 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -44,7 +44,7 @@ if (SLIC3R_GUI)

@@ -1,7 +1,7 @@
-From 4a4d7e6193f9c4772bfccc2a5be157612c0fd101 Mon Sep 17 00:00:00 2001
+From b3af4200b2cbdbedf6c51595e8ceb156698ef16d Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Mon, 14 Dec 2026 09:25:22 -0500
-Subject: [PATCH 18/20] Fix OCCT install destdir
+Subject: [PATCH 08/23] Fix OCCT install destdir
 
 ---
  deps/OCCT/0002-fix-destdir.patch | 26 ++++++++++++++++++++++++++

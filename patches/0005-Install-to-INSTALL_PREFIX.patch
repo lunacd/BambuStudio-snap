@@ -1,7 +1,7 @@
-From d8a8419a227a496113bfa91a0a4e5ef2bc02928c Mon Sep 17 00:00:00 2001
+From 6884ea4770754955dca83abf991b503a5354b565 Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Sat, 31 Oct 2026 20:01:44 -0400
-Subject: [PATCH 14/20] Install to INSTALL_PREFIX
+Subject: [PATCH 05/23] Install to INSTALL_PREFIX
 
 ---
  deps/CMakeLists.txt  | 8 +++++---

@@ -1,17 +1,17 @@
-From 242991ea48ac965f298b76d7fd31cb70c987ed22 Mon Sep 17 00:00:00 2001
+From 95088de2aca4ec20b8b0fa7947fa1413b9228ee2 Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Sun, 2 Aug 2026 09:10:38 -0400
-Subject: [PATCH 06/20] Fix osmesa link
+Subject: [PATCH 17/23] Fix osmesa link
 
 ---
  src/slic3r/CMakeLists.txt | 3 ++-
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/src/slic3r/CMakeLists.txt b/src/slic3r/CMakeLists.txt
-index cd0d64477..2652ecf93 100644
+index e77467a82..c7a11dccf 100644
 --- a/src/slic3r/CMakeLists.txt
 +++ b/src/slic3r/CMakeLists.txt
-@@ -777,7 +777,8 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+@@ -783,7 +783,8 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
      FIND_LIBRARY(WAYLAND_EGL_LIBRARIES    NAMES wayland-egl)
      FIND_LIBRARY(WAYLAND_CLIENT_LIBRARIES NAMES wayland-client)
      find_package(CURL REQUIRED)

@@ -1,0 +1,375 @@
+From 9df66e44b4ca2dd0c9e4838531b1f91c2019addf Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Tue, 15 Dec 2026 23:25:40 -0500
+Subject: [PATCH 10/23] Fix compat with boost 1.90
+
+---
+ CMakeLists.txt                                |  2 +-
+ cmake/modules/FindOpenVDB.cmake               |  3 +--
+ src/libslic3r/GCode/PostProcessor.cpp         |  4 ++--
+ src/libslic3r/GCodeSender.cpp                 |  2 +-
+ src/libslic3r/GCodeSender.hpp                 |  2 +-
+ src/libslic3r/PrintBase.cpp                   |  2 +-
+ src/slic3r/GUI/Auxiliary.cpp                  | 12 +++++-----
+ src/slic3r/GUI/AuxiliaryDataViewModel.cpp     |  2 +-
+ src/slic3r/GUI/MediaPlayCtrl.cpp              | 22 ++++++++++---------
+ .../GUI/Overview/TinyExportMardDown.cpp       |  2 +-
+ src/slic3r/GUI/Project.cpp                    |  2 +-
+ src/slic3r/GUI/RemovableDriveManager.cpp      | 17 +++++++-------
+ src/slic3r/Utils/Bonjour.cpp                  |  9 ++++----
+ src/slic3r/Utils/TCPConsole.cpp               |  4 +++-
+ 14 files changed, 45 insertions(+), 40 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index b4f3a964d..9531da747 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -407,7 +407,7 @@ endif()
+ # boost::process was introduced first in version 1.64.0,
+ # boost::beast::detail::base64 was introduced first in version 1.66.0
+ set(MINIMUM_BOOST_VERSION "1.83.0")
+-set(_boost_components "system;filesystem;thread;log;locale;regex;chrono;atomic;date_time;iostreams")
++set(_boost_components "filesystem;thread;log;locale;regex;chrono;atomic;date_time;iostreams")
+ find_package(Boost ${MINIMUM_BOOST_VERSION} REQUIRED COMPONENTS ${_boost_components})
+ 
+ add_library(boost_libs INTERFACE)
+diff --git a/cmake/modules/FindOpenVDB.cmake b/cmake/modules/FindOpenVDB.cmake
+index 081ac2c7a..06ae16eb2 100644
+--- a/cmake/modules/FindOpenVDB.cmake
++++ b/cmake/modules/FindOpenVDB.cmake
+@@ -385,7 +385,7 @@ else()
+ endif()
+ find_package(TBB ${_quiet} ${_required} COMPONENTS tbb)
+ find_package(ZLIB ${_quiet} ${_required})
+-find_package(Boost ${_quiet} ${_required} COMPONENTS iostreams system )
++find_package(Boost ${_quiet} ${_required} COMPONENTS iostreams )
+ 
+ # Use GetPrerequisites to see which libraries this OpenVDB lib has linked to
+ # which we can query for optional deps. This basically runs ldd/otoll/objdump
+@@ -493,7 +493,6 @@ endif()
+ 
+ set(_OPENVDB_VISIBLE_DEPENDENCIES
+   Boost::iostreams
+-  Boost::system
+   IlmBase::Half
+ )
+ 
+diff --git a/src/libslic3r/GCode/PostProcessor.cpp b/src/libslic3r/GCode/PostProcessor.cpp
+index e2ed3ed04..1e1918c8c 100644
+--- a/src/libslic3r/GCode/PostProcessor.cpp
++++ b/src/libslic3r/GCode/PostProcessor.cpp
+@@ -149,9 +149,9 @@ static int run_script(const std::string &script, const std::string &gcode, std::
+ 
+ #include <cstdlib>   // getenv()
+ #include <sstream>
+-#include <boost/process.hpp>
++#include <boost/process/v1.hpp>
+ 
+-namespace process = boost::process;
++namespace process = boost::process::v1;
+ 
+ static int run_script(const std::string &script, const std::string &gcode, std::string &std_err)
+ {
+diff --git a/src/libslic3r/GCodeSender.cpp b/src/libslic3r/GCodeSender.cpp
+index 275dd61a7..4c8fe2dd4 100644
+--- a/src/libslic3r/GCodeSender.cpp
++++ b/src/libslic3r/GCodeSender.cpp
+@@ -107,7 +107,7 @@ GCodeSender::connect(std::string devname, unsigned int baud_rate)
+     this->io.post(boost::bind(&GCodeSender::do_read, this));
+     
+     // start reading in the background thread
+-    boost::thread t(boost::bind(&boost::asio::io_service::run, &this->io));
++    boost::thread t(boost::bind(&boost::asio::io_context::run, &this->io));
+     this->background_thread.swap(t);
+     
+     // always send a M105 to check for connection because firmware might be silent on connect
+diff --git a/src/libslic3r/GCodeSender.hpp b/src/libslic3r/GCodeSender.hpp
+index 3a2055e54..5c8eec437 100644
+--- a/src/libslic3r/GCodeSender.hpp
++++ b/src/libslic3r/GCodeSender.hpp
+@@ -35,7 +35,7 @@ class GCodeSender : private boost::noncopyable {
+     void reset();
+     
+     private:
+-    asio::io_service io;
++    asio::io_context io;
+     asio::serial_port serial;
+     boost::thread background_thread;
+     boost::asio::streambuf read_buffer, write_buffer;
+diff --git a/src/libslic3r/PrintBase.cpp b/src/libslic3r/PrintBase.cpp
+index 00c1b01bd..6921edc58 100644
+--- a/src/libslic3r/PrintBase.cpp
++++ b/src/libslic3r/PrintBase.cpp
+@@ -80,7 +80,7 @@ std::string PrintBase::output_filename(const std::string &format, const std::str
+ 			cfg.opt_string("input_filename_base") + default_ext :
+ 			this->placeholder_parser().process(format, 0, &cfg);
+         if (filename.extension().empty())
+-            filename = boost::filesystem::change_extension(filename, default_ext);
++            filename.replace_extension(default_ext);
+         return filename.string();
+     } catch (std::runtime_error &err) {
+         throw Slic3r::PlaceholderParserError(L("Failed processing of the filename_format template.") + "\n" + err.what());
+diff --git a/src/slic3r/GUI/Auxiliary.cpp b/src/slic3r/GUI/Auxiliary.cpp
+index 8a39764d4..a78ae44af 100644
+--- a/src/slic3r/GUI/Auxiliary.cpp
++++ b/src/slic3r/GUI/Auxiliary.cpp
+@@ -346,7 +346,7 @@ void AuFile::on_input_enter(wxCommandEvent &evt)
+     }
+ 
+     auto     existing  = false;
+-    auto     dir       = m_file_path.branch_path();
++    auto     dir       = m_file_path.parent_path();
+     auto     new_fullname = new_file_name + m_file_path.extension().string();
+ 
+     
+@@ -462,8 +462,8 @@ void AuFile::on_set_cover()
+     wxGetApp().plater()->model().model_info->cover_file = path.string();
+     //wxGetApp().plater()->model().model_info->cover_file = m_file_name.ToStdString();
+ 
+-    auto full_path          = m_file_path.branch_path();
+-    auto full_root_path         = full_path.branch_path();
++    auto full_path          = m_file_path.parent_path();
++    auto full_root_path         = full_path.parent_path();
+     auto full_root_path_str = encode_path(full_root_path.string().c_str());
+     auto dir       = wxString::Format("%s/.thumbnails", full_root_path_str);
+ 
+@@ -507,8 +507,8 @@ void AuFile::on_set_delete()
+     auto     is_fine = fs::remove(bfs_path);
+ 
+     if (m_cover) {
+-        auto full_path          = m_file_path.branch_path();
+-        auto full_root_path     = full_path.branch_path();
++        auto full_path          = m_file_path.parent_path();
++        auto full_root_path     = full_path.parent_path();
+         auto full_root_path_str = encode_path(full_root_path.string().c_str());
+         auto dir                = wxString::Format("%s/.thumbnails", full_root_path_str);
+         fs::path dir_path(dir.c_str());
+@@ -949,7 +949,7 @@ void AuxiliaryPanel::on_import_file(wxCommandEvent &event)
+            
+ 
+             boost::system::error_code ec;
+-            if (!fs::copy_file(src_bfs_path, fs::path(dir_path.ToStdWstring()), fs::copy_option::overwrite_if_exists, ec)) continue;
++            if (!fs::copy_file(src_bfs_path, fs::path(dir_path.ToStdWstring()), fs::copy_options::overwrite_existing, ec)) continue;
+             Slic3r::put_other_changes();
+ 
+             // add in file list
+diff --git a/src/slic3r/GUI/AuxiliaryDataViewModel.cpp b/src/slic3r/GUI/AuxiliaryDataViewModel.cpp
+index f68f73306..9bb8835bf 100644
+--- a/src/slic3r/GUI/AuxiliaryDataViewModel.cpp
++++ b/src/slic3r/GUI/AuxiliaryDataViewModel.cpp
+@@ -336,7 +336,7 @@ wxDataViewItemArray AuxiliaryModel::ImportFile(AuxiliaryModelNode* sel, wxArrayS
+         dir_path += "\\" + src_bfs_path.filename().generic_wstring();
+ 
+         boost::system::error_code ec;
+-        if (!fs::copy_file(src_bfs_path, fs::path(dir_path.ToStdWstring()), fs::copy_option::overwrite_if_exists, ec))
++        if (!fs::copy_file(src_bfs_path, fs::path(dir_path.ToStdWstring()), fs::copy_options::overwrite_existing, ec))
+             continue;
+ 
+         // Update model data
+diff --git a/src/slic3r/GUI/MediaPlayCtrl.cpp b/src/slic3r/GUI/MediaPlayCtrl.cpp
+index 776dc2a15..014851a63 100644
+--- a/src/slic3r/GUI/MediaPlayCtrl.cpp
++++ b/src/slic3r/GUI/MediaPlayCtrl.cpp
+@@ -18,7 +18,7 @@
+ #include <boost/nowide/cstdio.hpp>
+ #include <boost/nowide/utf8_codecvt.hpp>
+ #undef pid_t
+-#include <boost/process.hpp>
++#include <boost/process/v1.hpp>
+ #ifdef __WIN32__
+ #include <boost/process/windows.hpp>
+ #else
+@@ -1249,6 +1249,8 @@ void MediaPlayCtrl::media_proc()
+     }
+ }
+ 
++namespace process = boost::process::v1;
++
+ bool MediaPlayCtrl::start_stream_service(bool *need_install)
+ {
+ #ifdef __WIN32__
+@@ -1280,7 +1282,7 @@ bool MediaPlayCtrl::start_stream_service(bool *need_install)
+         std::vector<std::string> configss;
+         boost::algorithm::split(configss, configs, boost::algorithm::is_any_of("\r\n"));
+         configss.erase(std::remove(configss.begin(), configss.end(), std::string()), configss.end());
+-        boost::process::pipe intermediate;
++        process::pipe intermediate;
+         boost::filesystem::path start_dir(boost::filesystem::path(data_dir()) / "plugins");
+ #ifdef __WXMSW__
+         auto plugins_dir = boost::nowide::widen(data_dir()) + L"\\plugins\\";
+@@ -1290,17 +1292,17 @@ bool MediaPlayCtrl::start_stream_service(bool *need_install)
+             if (!boost::filesystem::exists(file_dll) || boost::filesystem::last_write_time(file_dll) != boost::filesystem::last_write_time(file_dll2))
+                 boost::filesystem::copy_file(file_dll2, file_dll, boost::filesystem::copy_option::overwrite_if_exists);
+         }
+-        boost::process::child process_source(file_source, file_url2.ToStdWstring(), boost::process::start_dir(tools_dir),
+-                                             boost::process::windows::create_no_window,
+-                                             boost::process::std_out > intermediate, boost::process::limit_handles);
+-        boost::process::child process_ffmpeg(file_ffmpeg, configss, boost::process::windows::create_no_window,
+-                                             boost::process::std_in < intermediate, boost::process::limit_handles);
++        process::child process_source(file_source, file_url2.ToStdWstring(), process::start_dir(tools_dir),
++                                             process::windows::create_no_window,
++                                             process::std_out > intermediate, process::limit_handles);
++        process::child process_ffmpeg(file_ffmpeg, configss, process::windows::create_no_window,
++                                             process::std_in < intermediate, process::limit_handles);
+ #else
+         boost::filesystem::permissions(file_source, boost::filesystem::owner_exe | boost::filesystem::add_perms);
+         boost::filesystem::permissions(file_ffmpeg, boost::filesystem::owner_exe | boost::filesystem::add_perms);
+-        boost::process::child process_source(file_source, file_url2.data().AsInternal(), boost::process::start_dir(start_dir),
+-                                             boost::process::std_out > intermediate, boost::process::limit_handles);
+-        boost::process::child process_ffmpeg(file_ffmpeg, configss, boost::process::std_in < intermediate, boost::process::limit_handles);
++        process::child process_source(file_source, file_url2.data().AsInternal(), process::start_dir(start_dir),
++                                             process::std_out > intermediate, process::limit_handles);
++        process::child process_ffmpeg(file_ffmpeg, configss, process::std_in < intermediate, process::limit_handles);
+ #endif
+         process_source.detach();
+         process_ffmpeg.detach();
+diff --git a/src/slic3r/GUI/Overview/TinyExportMardDown.cpp b/src/slic3r/GUI/Overview/TinyExportMardDown.cpp
+index da87ff50d..8ab5e1357 100644
+--- a/src/slic3r/GUI/Overview/TinyExportMardDown.cpp
++++ b/src/slic3r/GUI/Overview/TinyExportMardDown.cpp
+@@ -41,7 +41,7 @@ bool copy_image_file(const std::string &src, const boost::filesystem::path &dest
+     if (src.empty() || !fs::exists(src, ec))
+         return false;
+     fs::create_directories(dest.parent_path(), ec);
+-    fs::copy_file(src, dest, fs::copy_option::overwrite_if_exists, ec);
++    fs::copy_file(src, dest, fs::copy_options::overwrite_existing, ec);
+     if (ec) {
+         BOOST_LOG_TRIVIAL(warning) << "assembly markdown export: failed to copy image "
+                                    << src << " -> " << dest.string()
+diff --git a/src/slic3r/GUI/Project.cpp b/src/slic3r/GUI/Project.cpp
+index 5ccdd9044..2e5b2a216 100644
+--- a/src/slic3r/GUI/Project.cpp
++++ b/src/slic3r/GUI/Project.cpp
+@@ -709,7 +709,7 @@ void ProjectPanel::OnScriptMessage(wxWebViewEvent& evt)
+                                 if (!fs::exists(src_path))
+                                     throw std::runtime_error("attachment not found: " + decoded_filepath);
+                                 boost::system::error_code ec;
+-                                fs::copy_file(src_path, dest_file, fs::copy_option::overwrite_if_exists, ec);
++                                fs::copy_file(src_path, dest_file, fs::copy_options::overwrite_existing, ec);
+                                 if (ec)
+                                     throw std::runtime_error("copy attachment failed: " + ec.message());
+                             }
+diff --git a/src/slic3r/GUI/RemovableDriveManager.cpp b/src/slic3r/GUI/RemovableDriveManager.cpp
+index fcddcbd61..384e7b0bf 100644
+--- a/src/slic3r/GUI/RemovableDriveManager.cpp
++++ b/src/slic3r/GUI/RemovableDriveManager.cpp
+@@ -22,8 +22,7 @@
+ #include <pwd.h>
+ #include <boost/filesystem.hpp>
+ #include <boost/system/error_code.hpp>
+-#include <boost/filesystem/convenience.hpp>
+-#include <boost/process.hpp>
++#include <boost/process/v1.hpp>
+ #endif
+ 
+ namespace Slic3r {
+@@ -170,6 +169,8 @@ void RemovableDriveManager::volumes_changed()
+ 
+ #else
+ 
++namespace process = boost::process::v1;
++
+ namespace search_for_drives_internal 
+ {
+ 	static bool compare_filesystem_id(const std::string &path_a, const std::string &path_b)
+@@ -202,7 +203,7 @@ namespace search_for_drives_internal
+ 				stat(path.c_str(), &buf);
+ 				uid_t uid = buf.st_uid;
+ 				if (getuid() == uid)
+-					out.emplace_back(DriveData{ boost::filesystem::basename(boost::filesystem::path(path)), path });
++					out.emplace_back(DriveData{ boost::filesystem::path(path).stem().string(), path });
+ 			}
+ 		}
+ 	}
+@@ -303,15 +304,15 @@ void RemovableDriveManager::eject_drive()
+ 		// but neither triggers "succesful safe removal messege"
+ 		
+ 		BOOST_LOG_TRIVIAL(info) << "Ejecting started";
+-		boost::process::ipstream istd_err;
+-    	boost::process::child child(
++		process::ipstream istd_err;
++    	process::child child(
+ #if __APPLE__		
+-			boost::process::search_path("diskutil"), "eject", correct_path.c_str(), (boost::process::std_out & boost::process::std_err) > istd_err);
++			process::search_path("diskutil"), "eject", correct_path.c_str(), (process::std_out & process::std_err) > istd_err);
+ 		//Another option how to eject at mac. Currently not working.
+ 		//used insted of system() command;
+ 		//this->eject_device(correct_path);
+ #else
+-    		boost::process::search_path("umount"), correct_path.c_str(), (boost::process::std_out & boost::process::std_err) > istd_err);
++    		process::search_path("umount"), correct_path.c_str(), (process::std_out & process::std_err) > istd_err);
+ #endif
+ 		std::string line;
+ 		while (child.running() && std::getline(istd_err, line)) {
+@@ -325,7 +326,7 @@ void RemovableDriveManager::eject_drive()
+             // The wait call can fail
+             // It can happen even in cases where the eject is sucessful, but better report it as failed.
+             // We did not find a way to reliably retrieve the exit code of the process.
+-			BOOST_LOG_TRIVIAL(error) << "boost::process::child::wait() failed during Ejection. State of Ejection is unknown. Error code: " << ec.value();
++			BOOST_LOG_TRIVIAL(error) << "process::child::wait() failed during Ejection. State of Ejection is unknown. Error code: " << ec.value();
+ 		} else {
+ 			int err = child.exit_code();
+ 	    	if (err) {
+diff --git a/src/slic3r/Utils/Bonjour.cpp b/src/slic3r/Utils/Bonjour.cpp
+index f121e6e87..dd26dd5e0 100644
+--- a/src/slic3r/Utils/Bonjour.cpp
++++ b/src/slic3r/Utils/Bonjour.cpp
+@@ -3,6 +3,7 @@
+ #include <cstdint>
+ #include <algorithm>
+ #include <array>
++#include <chrono>
+ #include <vector>
+ #include <string>
+ #include <map>
+@@ -629,7 +630,7 @@ void Bonjour::priv::lookup_perform()
+ 	auto self = this;
+ 
+ 	try {
+-		boost::asio::io_service io_service;
++		boost::asio::io_context io_service;
+ 		udp::socket socket(io_service);
+ 		socket.open(udp::v4());
+ 		socket.set_option(udp::socket::reuse_address(true));
+@@ -638,7 +639,7 @@ void Bonjour::priv::lookup_perform()
+ 
+ 		bool expired = false;
+ 		bool retry = false;
+-		asio::deadline_timer timer(io_service);
++		asio::steady_timer timer(io_service);
+ 		retries--;
+ 		std::function<void(const error_code &)> timer_handler = [&](const error_code &error) {
+ 			if (retries == 0 || error) {
+@@ -649,12 +650,12 @@ void Bonjour::priv::lookup_perform()
+ 			} else {
+ 				retry = true;
+ 				retries--;
+-				timer.expires_from_now(boost::posix_time::seconds(timeout));
++				timer.expires_after(std::chrono::seconds(timeout));
+ 				timer.async_wait(timer_handler);
+ 			}
+ 		};
+ 
+-		timer.expires_from_now(boost::posix_time::seconds(timeout));
++		timer.expires_after(std::chrono::seconds(timeout));
+ 		timer.async_wait(timer_handler);
+ 
+ 		udp::endpoint recv_from;
+diff --git a/src/slic3r/Utils/TCPConsole.cpp b/src/slic3r/Utils/TCPConsole.cpp
+index d378bf336..1ab687a61 100644
+--- a/src/slic3r/Utils/TCPConsole.cpp
++++ b/src/slic3r/Utils/TCPConsole.cpp
+@@ -126,7 +126,9 @@ bool TCPConsole::run_queue()
+ 
+         auto endpoints = m_resolver.resolve(m_host_name, m_port_name);
+ 
+-        m_socket.async_connect(endpoints->endpoint(),
++        boost::asio::async_connect(
++            m_socket,
++            endpoints,
+             boost::bind(&TCPConsole::handle_connect, this, _1)
+         );
+ 
+-- 
+2.53.0
+

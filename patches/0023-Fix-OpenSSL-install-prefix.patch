@@ -1,7 +1,7 @@
-From 644834bbcfd8f1acc3695705a3938b9293fa47ac Mon Sep 17 00:00:00 2001
+From 2ad2d8bf4906459e86b250faa1918d5a5b229192 Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Mon, 14 Dec 2026 09:00:48 -0500
-Subject: [PATCH 17/20] Fix OpenSSL install prefix
+Subject: [PATCH 23/23] Fix OpenSSL install prefix
 
 ---
  deps/OpenSSL/OpenSSL.cmake | 9 ++++++---

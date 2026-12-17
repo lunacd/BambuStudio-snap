@@ -1,17 +1,17 @@
-From e373066df6b7eb4bf5adac0da837f67b9b467e17 Mon Sep 17 00:00:00 2001
+From 1dfd464804b85c51bf43ab777906231b6d33c2e1 Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Sun, 2 Aug 2026 09:16:53 -0400
-Subject: [PATCH 07/20] Fix GTK link
+Subject: [PATCH 18/23] Fix GTK link
 
 ---
  src/slic3r/CMakeLists.txt | 5 ++---
  1 file changed, 2 insertions(+), 3 deletions(-)
 
 diff --git a/src/slic3r/CMakeLists.txt b/src/slic3r/CMakeLists.txt
-index 2652ecf93..e44b96f97 100644
+index c7a11dccf..31837c802 100644
 --- a/src/slic3r/CMakeLists.txt
 +++ b/src/slic3r/CMakeLists.txt
-@@ -817,9 +817,8 @@ endif()
+@@ -823,9 +823,8 @@ endif()
  # layer and sub-libraries. This forces us to use the include locations and
  # link these libraries.
  if (UNIX AND NOT APPLE)

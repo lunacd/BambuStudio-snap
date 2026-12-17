@@ -1,7 +1,7 @@
-From 0a5d57cceb17e5b7fa0df2bb9cad688412d0f15a Mon Sep 17 00:00:00 2001
+From c486edf0c4555c05406c932dbd69238be9bfd0f4 Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Mon, 2 Nov 2026 20:56:28 -0500
-Subject: [PATCH 15/20] Add patch for wxwidgets DESTDIR install
+Subject: [PATCH 06/23] Add patch for wxwidgets DESTDIR install
 
 ---
  .../0002-Fix-wx-config-DESTDIR-symlink.patch  | 50 +++++++++++++++++++

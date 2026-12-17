@@ -1,17 +1,17 @@
-From 79e22bfdb8e1ddad47e371dd56fdc4f8d9389e07 Mon Sep 17 00:00:00 2001
+From 89ca897dc744052f503de8814741350b4c50ddac Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Sun, 2 Aug 2026 10:20:53 -0400
-Subject: [PATCH 08/20] Fix gstreamer link
+Subject: [PATCH 19/23] Fix gstreamer link
 
 ---
  src/slic3r/CMakeLists.txt | 7 +++----
  1 file changed, 3 insertions(+), 4 deletions(-)
 
 diff --git a/src/slic3r/CMakeLists.txt b/src/slic3r/CMakeLists.txt
-index e44b96f97..0e96d77a3 100644
+index 31837c802..7da40a8f1 100644
 --- a/src/slic3r/CMakeLists.txt
 +++ b/src/slic3r/CMakeLists.txt
-@@ -833,10 +833,9 @@ if (UNIX AND NOT APPLE)
+@@ -839,10 +839,9 @@ if (UNIX AND NOT APPLE)
      endif ()
  
      # We add GStreamer for bambu:/// support.

@@ -1,14 +1,14 @@
-From d312e1bd70ee574401ff85954069d6fbee4fae4d Mon Sep 17 00:00:00 2001
+From bca8c631146c3509db140cd86a9b8dfb004a417e Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Sat, 1 Aug 2026 18:14:24 -0400
-Subject: [PATCH 02/20] Fix opencv link
+Subject: [PATCH 14/23] Fix opencv link
 
 ---
  src/libslic3r/CMakeLists.txt | 4 ++--
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/src/libslic3r/CMakeLists.txt b/src/libslic3r/CMakeLists.txt
-index a432007fd..c469314b6 100644
+index 56fb2130b..10829dd4a 100644
 --- a/src/libslic3r/CMakeLists.txt
 +++ b/src/libslic3r/CMakeLists.txt
 @@ -540,7 +540,7 @@ if(MSVC AND MSVC_VERSION GREATER_EQUAL 1950 AND NOT DEFINED OpenCV_RUNTIME)

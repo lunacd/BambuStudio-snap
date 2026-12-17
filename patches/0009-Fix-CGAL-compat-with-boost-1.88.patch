@@ -1,0 +1,46 @@
+From b0e303c6e73bd510916495dd5562b063b253666e Mon Sep 17 00:00:00 2001
+From: Haowen Liu <liu.haowen.andy@gmail.com>
+Date: Tue, 15 Dec 2026 23:03:17 -0500
+Subject: [PATCH 09/23] Fix CGAL compat with boost 1.88
+
+---
+ deps/CGAL/0002-fix-boost-include.patch | 13 +++++++++++++
+ deps/CGAL/CGAL.cmake                   |  2 +-
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+ create mode 100644 deps/CGAL/0002-fix-boost-include.patch
+
+diff --git a/deps/CGAL/0002-fix-boost-include.patch b/deps/CGAL/0002-fix-boost-include.patch
+new file mode 100644
+index 000000000..05f9f7a83
+--- /dev/null
++++ b/deps/CGAL/0002-fix-boost-include.patch
+@@ -0,0 +1,13 @@
++Index: cgal-5.4/Algebraic_foundations/include/CGAL/number_utils.h
++===================================================================
++--- cgal-5.4.orig/Algebraic_foundations/include/CGAL/number_utils.h
+++++ cgal-5.4/Algebraic_foundations/include/CGAL/number_utils.h
++@@ -22,6 +22,8 @@
++ #include <CGAL/Real_embeddable_traits.h>
++ #include <CGAL/Kernel/Same_uncertainty.h>
++ 
+++#include <boost/mpl/if.hpp>
+++
++ namespace CGAL {
++ CGAL_NTS_BEGIN_NAMESPACE
++ 
+diff --git a/deps/CGAL/CGAL.cmake b/deps/CGAL/CGAL.cmake
+index 8a337981b..6754bdca5 100644
+--- a/deps/CGAL/CGAL.cmake
++++ b/deps/CGAL/CGAL.cmake
+@@ -6,7 +6,7 @@ bambustudio_add_cmake_project(
+     CGAL
+     URL      https://github.com/CGAL/cgal/archive/refs/tags/v5.4.zip
+     URL_HASH SHA256=d7605e0a5a5ca17da7547592f6f6e4a59430a0bc861948974254d0de43eab4c0
+-    PATCH_COMMAND git apply ${CGAL_DIRECTORY_FLAG} --verbose --ignore-space-change --whitespace=fix ${CMAKE_CURRENT_LIST_DIR}/0001-clang19.patch
++    PATCH_COMMAND git apply ${CGAL_DIRECTORY_FLAG} --verbose --ignore-space-change --whitespace=fix ${CMAKE_CURRENT_LIST_DIR}/0001-clang19.patch ${CMAKE_CURRENT_LIST_DIR}/0002-fix-boost-include.patch
+     DEPENDS ${BOOST_PKG} ${GMP_PKG} ${MPFR_PKG}
+     CMAKE_ARGS
+         -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+-- 
+2.53.0
+

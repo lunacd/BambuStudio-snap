@@ -1,7 +1,7 @@
-From 29162aae2b48ed724e96c03be23d5a90f7328db6 Mon Sep 17 00:00:00 2001
+From 0a83a23c072355fda7751641fb669e5bc4b17e59 Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Sat, 1 Aug 2026 21:11:22 -0400
-Subject: [PATCH 05/20] Fix type mismatch with sqrt
+Subject: [PATCH 02/23] Fix type mismatch with sqrt
 
 ---
  src/libslic3r/GCode/GCodeProcessor.cpp | 4 ++--

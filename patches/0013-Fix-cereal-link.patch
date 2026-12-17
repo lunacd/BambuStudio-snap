@@ -1,7 +1,7 @@
-From a0da250ce74c7819ff81a0e2db6f1808123ddaec Mon Sep 17 00:00:00 2001
+From 928b7a54dd91384a8225fc819e9778d6228ed615 Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Sat, 1 Aug 2026 19:36:15 -0400
-Subject: [PATCH 20/20] Fix cereal link
+Subject: [PATCH 13/23] Fix cereal link
 
 ---
  src/CMakeLists.txt           | 2 +-
@@ -10,7 +10,7 @@ Subject: [PATCH 20/20] Fix cereal link
  3 files changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 2219f2143..e058f76e9 100644
+index c781c800e..0d8445cd8 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -137,7 +137,7 @@ if (NOT WIN32 AND NOT APPLE)
@@ -23,7 +23,7 @@ index 2219f2143..e058f76e9 100644
  #    add_compile_options(-stdlib=libc++)
  #    add_definitions(-DBOOST_THREAD_DONT_USE_CHRONO -DBOOST_NO_CXX11_RVALUE_REFERENCES -DBOOST_THREAD_USES_MOVE)
 diff --git a/src/libslic3r/CMakeLists.txt b/src/libslic3r/CMakeLists.txt
-index 36244a2ff..35d184d5d 100644
+index a432007fd..56fb2130b 100644
 --- a/src/libslic3r/CMakeLists.txt
 +++ b/src/libslic3r/CMakeLists.txt
 @@ -626,7 +626,7 @@ target_link_libraries(libslic3r
@@ -36,7 +36,7 @@ index 36244a2ff..35d184d5d 100644
      miniz
      boost_libs
 diff --git a/src/slic3r/CMakeLists.txt b/src/slic3r/CMakeLists.txt
-index 8fc93d996..ce57f869e 100644
+index e32d262ed..e77467a82 100644
 --- a/src/slic3r/CMakeLists.txt
 +++ b/src/slic3r/CMakeLists.txt
 @@ -771,7 +771,7 @@ set_target_properties(libharu::hpdf PROPERTIES

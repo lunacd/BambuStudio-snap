@@ -1,7 +1,7 @@
-From 216ec40758a5ba13c8444f0e36bbccfe68466b8f Mon Sep 17 00:00:00 2001
+From d6dae127556c247da574e1e31e6e669eb4c8f81b Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Sat, 31 Oct 2026 18:21:38 -0400
-Subject: [PATCH 13/20] Disable regex advanced
+Subject: [PATCH 04/23] Disable regex advanced
 
 ---
  deps/wxWidgets/wxWidgets.cmake | 1 +

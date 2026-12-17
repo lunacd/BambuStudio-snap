@@ -33,20 +33,23 @@ parts:
       craftctl default
       GIT_COMMITTER_NAME="nobody" GIT_COMMITTER_EMAIL="nobody@example.com" git am \
         ${CRAFT_PROJECT_DIR}/patches/0001-Fix-libnoise-search-logic.patch \
-        ${CRAFT_PROJECT_DIR}/patches/0005-Fix-type-mismatch-with-sqrt.patch \
-        ${CRAFT_PROJECT_DIR}/patches/0012-Add-patch-for-wxWidgets-for-HAVE_VSNPRINTF_DECL.patch \
-        ${CRAFT_PROJECT_DIR}/patches/0013-Disable-regex-advanced.patch \
-        ${CRAFT_PROJECT_DIR}/patches/0014-Install-to-INSTALL_PREFIX.patch \
-        ${CRAFT_PROJECT_DIR}/patches/0015-Add-patch-for-wxwidgets-DESTDIR-install.patch \
-        ${CRAFT_PROJECT_DIR}/patches/0016-Retain-user-provided-wxconfig-options.patch \
-        ${CRAFT_PROJECT_DIR}/patches/0018-Fix-OCCT-install-destdir.patch
+        ${CRAFT_PROJECT_DIR}/patches/0002-Fix-type-mismatch-with-sqrt.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0003-Add-patch-for-wxWidgets-for-HAVE_VSNPRINTF_DECL.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0004-Disable-regex-advanced.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0005-Install-to-INSTALL_PREFIX.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0006-Add-patch-for-wxwidgets-DESTDIR-install.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0007-Retain-user-provided-wxconfig-options.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0008-Fix-OCCT-install-destdir.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0009-Fix-CGAL-compat-with-boost-1.88.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0010-Fix-compat-with-boost-1.90.patch \
+        ${CRAFT_PROJECT_DIR}/patches/0011-Fix-OpenVDB-compat-with-boost-1.90.patch
     override-build: |
       # DESTDIR needs to be passed to configure and build step because the deps are built
       # with ExternalProject_Add, where their the subprojects' CMAKE_PREFIX_PATH is set
       # during configure and the install step runs during build. See Install-to-INSTALL_PREFIX.patch
       DESTDIR="$CRAFT_PART_INSTALL" cmake -S "$CRAFT_PART_SRC/deps" -B "$CRAFT_PART_BUILD" \
         -DCMAKE_INSTALL_PREFIX=/usr -G Ninja \
-        -DDEP_BUILD_BOOST=ON \
+        -DDEP_BUILD_BOOST=OFF \
         -DDEP_BUILD_OPENSSL=OFF \
         -DDEP_BUILD_PNG=OFF \
         -DDEP_BUILD_TIFF=OFF \
@@ -65,6 +68,9 @@ parts:
       - file
       - libavcodec-dev
       - libavutil-dev
+      - libboost-dev
+      - libboost-iostreams-dev
+      - libboost-system-dev
       - libswscale-dev
       - libdbus-1-dev
       - libglu1-mesa-dev
@@ -126,6 +132,13 @@ parts:
 
     override-pull: *pull-bambu-studio
     build-packages:
+      - libboost-dev
+      - libboost-filesystem-dev
+      - libboost-locale-dev
+      - libboost-log-dev
+      - libboost-process-dev
+      - libboost-thread-dev
+      - libicu-dev
       - libpng-dev
       - libtiff-dev
       - libosmesa6-dev

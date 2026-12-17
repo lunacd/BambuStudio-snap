@@ -1,14 +1,14 @@
-From 098d828a8894911e69da3df0b88d463dfbcc25b0 Mon Sep 17 00:00:00 2001
+From 932a9813d61c74ea9d6d5fa1a3e15bd0bcb730b2 Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Mon, 14 Dec 2026 16:03:08 -0500
-Subject: [PATCH 19/20] Fix hpdf archive link ordering
+Subject: [PATCH 12/23] Fix hpdf archive link ordering
 
 ---
  src/slic3r/CMakeLists.txt | 8 +++++++-
  1 file changed, 7 insertions(+), 1 deletion(-)
 
 diff --git a/src/slic3r/CMakeLists.txt b/src/slic3r/CMakeLists.txt
-index 4382fbc3d..8fc93d996 100644
+index cd0d64477..e32d262ed 100644
 --- a/src/slic3r/CMakeLists.txt
 +++ b/src/slic3r/CMakeLists.txt
 @@ -765,8 +765,14 @@ else ()

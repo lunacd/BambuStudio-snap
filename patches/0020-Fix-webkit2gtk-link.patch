@@ -1,17 +1,17 @@
-From 25cfad36a57e7ed22a9a06754d5bb8d1791629d2 Mon Sep 17 00:00:00 2001
+From 4e5f68a8fd68550bfd2c121d505a3f76c96f8daf Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Sun, 2 Aug 2026 11:12:48 -0400
-Subject: [PATCH 09/20] Fix webkit2gtk link
+Subject: [PATCH 20/23] Fix webkit2gtk link
 
 ---
  src/slic3r/CMakeLists.txt | 14 +++-----------
  1 file changed, 3 insertions(+), 11 deletions(-)
 
 diff --git a/src/slic3r/CMakeLists.txt b/src/slic3r/CMakeLists.txt
-index 0e96d77a3..4382fbc3d 100644
+index 7da40a8f1..ce57f869e 100644
 --- a/src/slic3r/CMakeLists.txt
 +++ b/src/slic3r/CMakeLists.txt
-@@ -820,17 +820,9 @@ if (UNIX AND NOT APPLE)
+@@ -826,17 +826,9 @@ if (UNIX AND NOT APPLE)
      pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
      target_link_libraries(libslic3r_gui PkgConfig::GTK)
  

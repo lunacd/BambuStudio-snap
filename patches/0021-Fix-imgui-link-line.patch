@@ -1,7 +1,7 @@
-From 34c39d07261773cc381710cd9853711cfdbd25fb Mon Sep 17 00:00:00 2001
+From 78dbff11261512772aa9b59101c09fe59e36dae1 Mon Sep 17 00:00:00 2001
 From: Haowen Liu <liu.haowen.andy@gmail.com>
 Date: Sun, 2 Aug 2026 12:26:11 -0400
-Subject: [PATCH 10/20] Fix imgui link line
+Subject: [PATCH 21/23] Fix imgui link line
 
 ---
  src/imgui/CMakeLists.txt | 1 +
