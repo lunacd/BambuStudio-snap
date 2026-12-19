@@ -4,6 +4,7 @@ license: AGPL-3.0-or-later
 version: 02.09.02.65
 base: core26
 summary: PC Software for BambuLab and other 3D printers
+icon: gui/BambuStudio.png
 description: |
   Bambu Studio is a cutting-edge, feature-rich slicing software.
   It contains project-based workflows, systematically optimized slicing algorithms, and an easy-to-use graphic
@@ -152,3 +153,4 @@ apps:
       - network-bind
       - network-status
       - removable-media
+    desktop: usr/resources/applications/BambuStudio.desktop
